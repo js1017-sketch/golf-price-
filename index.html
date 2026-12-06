@@ -62,10 +62,11 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,40%,440px);gap:clamp(18px,2.4vw,28px);align-items:start}
 .note{font-size:13px;color:var(--mute);margin:0 0 10px}
 .list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
-.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:4px}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:4px}
 .row:hover{background:var(--soft)}
 .row[aria-current=true]{background:var(--soft);box-shadow:inset 4px 0 0 var(--green2)}
-.ico{width:64px;height:64px;border-radius:10px;background:var(--soft);display:grid;place-items:center}
+.ico{width:72px;height:72px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.ico img{width:100%;height:100%;object-fit:cover}
 .ico svg{width:46px;height:46px}
 .b{font-size:13px;color:var(--mute)}
 .n{font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -85,6 +86,9 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 
 <style>
 .det{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.hero{margin:6px 0 10px;background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;height:clamp(180px,30vh,300px);overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:contain}
+.hero svg{width:45%;height:45%}
 .det h2{margin:4px 0 2px;font-size:22px;line-height:1.25;letter-spacing:-.01em}
 .det .code{font-size:13px;color:var(--mute)}
 .best{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
@@ -195,25 +199,27 @@ const LOCAL={products:null,
     });
   },
   all(){
+    if(!this.products&&this.pub){this.products=this.pub;this.demo=false}
     if(!this.products){let saved=null;try{saved=JSON.parse(localStorage.getItem('gw-data')||'null')}catch(e){}
       this.products=Array.isArray(saved)?saved:this.seed();this.demo=!Array.isArray(saved)}
     return this.products;
   },
   sum(p){const ps=p.offers.map(o=>Number(o.price)),low=Math.min(...ps),high90=Math.max(low,...(p.history||[]).map(h=>Number(h[1])));
-    return {id:p.id,brand:p.brand,code:p.code||null,name:p.name,cat:p.cat||null,gender:p.gender||'공용',low,gap:Math.max(...ps)-low,malls:ps.length,high90,off:Math.round((1-low/high90)*100)}},
+    return {id:p.id,brand:p.brand,code:p.code||null,name:p.name,cat:p.cat||null,gender:p.gender||'공용',image:p.image||null,low,gap:Math.max(...ps)-low,malls:ps.length,high90,off:Math.round((1-low/high90)*100)}},
   alerts(){try{return JSON.parse(localStorage.getItem('gw-alerts')||'[]')}catch(e){return[]}},
   saveAlerts(a){try{localStorage.setItem('gw-alerts',JSON.stringify(a))}catch(e){}},
   load(list){
+    if(list&&!Array.isArray(list)&&Array.isArray(list.items))list=list.items;
     if(!Array.isArray(list)||!list.length||!list.every(p=>p&&p.name&&Array.isArray(p.offers)&&p.offers.length))throw new Error('파일 형식이 달라요 (/api/export 결과 파일을 고르세요)');
     list.forEach(p=>p.offers.forEach(o=>o.price=Number(o.price)));
     this.products=list;this.demo=false;try{localStorage.setItem('gw-data',JSON.stringify(list))}catch(e){}
   },
-  reset(){this.products=null;try{localStorage.removeItem('gw-data')}catch(e){}},
+  reset(){this.products=null;this.pub=null;this.published=null;try{localStorage.removeItem('gw-data')}catch(e){}},
   handle(path,opt={}){
     const u=new URL(path,'http://x'),q=u.searchParams,m=(opt.method||'GET').toUpperCase(),P=this.all(),S=P.map(p=>this.sum(p));
     const err=(msg)=>{throw new Error(msg)};
     if(u.pathname==='/api/meta')return {products:S.length,malls:new Set(P.flatMap(p=>p.offers.map(o=>o.mall))).size,
-      categories:[...new Set(S.map(i=>i.cat).filter(Boolean))].sort(),brands:[...new Set(S.map(i=>i.brand))].sort(),last_collected:null,demo:this.demo,local:true};
+      categories:[...new Set(S.map(i=>i.cat).filter(Boolean))].sort(),brands:[...new Set(S.map(i=>i.brand))].sort(),last_collected:this.published||null,demo:this.demo,local:true};
     if(u.pathname==='/api/products'){
       const t=(q.get('q')||'').trim().toLowerCase(),c=q.get('cat'),b=q.get('brand'),g=q.get('gender');
       const r=S.filter(i=>(!c||i.cat===c)&&(!b||i.brand===b)&&(!g||i.gender===g)&&(q.get('sale')!=='1'||i.off>=10)&&(!t||`${i.brand} ${i.name} ${i.code||''}`.toLowerCase().includes(t)));
@@ -242,6 +248,8 @@ async function detectMode(){
   if(mode)return mode;
   try{const r=await fetch('/api/meta',{headers:{Accept:'application/json'}});mode=r.ok&&(r.headers.get('content-type')||'').includes('json')?'server':'local'}
   catch(e){mode='local'}
+  if(mode==='local'){try{const r=await fetch('data/products.json',{cache:'no-cache'});if(r.ok){const j=await r.json();const it=Array.isArray(j)?j:j.items;
+    if(Array.isArray(it)&&it.length){it.forEach(p=>p.offers.forEach(o=>o.price=Number(o.price)));LOCAL.pub=it;LOCAL.published=j.generated_at||null}}}catch(e){}}
   return mode;
 }
 
@@ -258,13 +266,15 @@ const shapes={
  스커트:'M20 8h24l10 44H10z',
  아우터:'M14 8l10-4h16l10 4 6 50H44V24h-2v34H22V24h-2v34H8z',
  니트:'M14 10l10-6h16l10 6 6 40-8 2-2-26v32H18V26l-2 26-8-2z'};
+const okImg=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'');
+const thumb=p=>okImg(p.image)?`<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-cat="${esc(p.cat||'')}" data-id="${esc(p.id)}">`:icon(p);
 const icon=p=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${shapes[p.cat]||shapes.티셔츠}" fill="${tints[Number(p.id)%tints.length]}" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 
 async function loadMeta(){
   meta=await api('/api/meta');
   $('sum').textContent=`상품 ${meta.products}개 · 쇼핑몰 ${meta.malls}곳 가격 비교 중`;
   const when=meta.last_collected?`마지막 갱신 ${meta.last_collected.slice(0,16)} (UTC)`:'아직 수집 기록이 없어요';
-  $('note').textContent=meta.local?(meta.demo?'이 기기에서 실행 중 · 데모 데이터예요 (가상 브랜드·쇼핑몰)':'이 기기에서 실행 중 · 불러온 수집 데이터'):(meta.demo?`데모 데이터예요 (가상 브랜드·쇼핑몰). ${when}`:when);
+  $('note').textContent=meta.local?(meta.demo?'데모 데이터예요 (가상 브랜드·쇼핑몰). 자동 수집이 켜지면 실제 브랜드 상품과 사진이 보여요.':meta.last_collected?`네이버 쇼핑 실제 가격 · ${meta.last_collected} 갱신`:'불러온 수집 데이터'):(meta.demo?`데모 데이터예요 (가상 브랜드·쇼핑몰). ${when}`:when);
   $('loadbox').hidden=!meta.local;
   $('cats').innerHTML=['',...meta.categories].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'전체'}</button>`).join('');
   const b=$('brand').value;
@@ -279,7 +289,7 @@ async function loadList(){
 
 function renderList(){
   $('list').innerHTML=items.length?items.map(p=>`<li class="row" data-id="${esc(p.id)}" tabindex="0" aria-current="${sel&&sel.id===p.id}">
-    <div class="ico">${icon(p)}</div>
+    <div class="ico">${thumb(p)}</div>
     <div><div class="b">${esc(p.brand)} · ${esc(p.gender||'')}</div><div class="n">${esc(p.name)}</div><div class="meta">${esc(p.malls)}곳 판매 · 최고가와 ${won(p.gap)} 차이</div></div>
     <div class="pr"><div class="num">${won(p.low)}</div>${p.off>=10?`<span class="off">90일 최고가 대비 −${esc(p.off)}%</span>`:''}</div></li>`).join('')
     :`<li class="empty">${meta&&meta.products===0?'아직 상품이 없어요. seed_demo.py로 데모 데이터를 넣거나 수집을 실행하세요.':'조건에 맞는 상품이 없어요. 필터를 줄여보세요.'}</li>`;
@@ -299,6 +309,7 @@ function renderDet(){
   const p=sel,hi=Math.max(...p.offers.map(o=>o.price));
   d.innerHTML=`<button class="btn ghost close" id="cls">← 목록</button>
    <div class="b" style="margin-top:8px">${esc(p.brand)} · ${esc(p.cat||'')} · ${esc(p.gender||'')}</div>
+   <div class="hero">${thumb(p)}</div>
    <h2>${esc(p.name)}</h2>${p.code?`<div class="code">품번 ${esc(p.code)}</div>`:''}
    <div class="best"><span class="num">${won(p.low)}</span>${p.off>=10?`<span class="tag">시즌오프 −${esc(p.off)}%</span>`:''}<small>${esc(p.offers[0]?.mall||'')} 최저가</small></div>
    <h3>쇼핑몰별 가격</h3>
@@ -361,6 +372,7 @@ $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
   try{LOCAL.load(JSON.parse(await f.text()));await reloadAll();$('loadmsg').textContent=`상품 ${LOCAL.products.length}개를 불러왔어요.`}
   catch(err){$('loadmsg').textContent='불러오지 못했어요: '+err.message}});
 $('reset').addEventListener('click',async()=>{LOCAL.reset();await reloadAll();$('loadmsg').textContent='데모 데이터로 되돌렸어요.'});
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.id){t.outerHTML=icon({cat:t.dataset.cat,id:t.dataset.id})}},true);
 $('email').value=ls.get('gw-email');
 loadMeta().then(loadList).catch(e=>{$('note').textContent='서버에 연결하지 못했어요: '+e.message});
 loadWatch();

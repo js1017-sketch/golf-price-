@@ -1,0 +1,51 @@
+name: 가격 수집
+
+on:
+  schedule:
+    - cron: "17 21,9 * * *"   # 한국 시간 매일 06:17, 18:17
+  workflow_dispatch:           # Actions 탭에서 'Run workflow'로 바로 실행
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+      NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+      DB_PATH: ${{ github.workspace }}/data/golf.db
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: API 키 확인
+        run: |
+          if [ -z "$NAVER_CLIENT_ID" ] || [ -z "$NAVER_CLIENT_SECRET" ]; then
+            echo "::error::저장소 Settings > Secrets and variables > Actions 에 NAVER_CLIENT_ID, NAVER_CLIENT_SECRET 를 등록하세요."
+            exit 1
+          fi
+
+      - name: 네이버 쇼핑에서 수집
+        working-directory: app
+        run: |
+          mkdir -p ../data
+          python run_collect.py
+          python export_static.py ../data/products.json
+
+      - name: 결과 저장 (웹페이지에 반영)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && echo "변경 없음" && exit 0
+          git commit -m "가격 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push

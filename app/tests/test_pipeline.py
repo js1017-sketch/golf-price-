@@ -82,7 +82,26 @@ def test_web_api():
     print("웹 API OK")
 
 
+def test_real_brands_and_static_export():
+    from collector import matcher
+    import export_static
+    assert matcher.normalize_brand("왁", "") == "WAAC"
+    assert matcher.normalize_brand("", "테일러메이드 남성 골프 폴로") == "TaylorMade"
+    assert matcher.normalize_brand("Titleist", "") == "Titleist"
+    wear = {"title": "타이틀리스트 남성 폴로", "category1": "스포츠/레저", "category2": "골프", "category3": "골프의류", "category4": "남성골프웨어"}
+    ball = {"title": "타이틀리스트 프로V1 골프공", "category1": "스포츠/레저", "category2": "골프", "category3": "골프공", "category4": ""}
+    assert service.is_golf_apparel(wear) and not service.is_golf_apparel(ball)
+
+    conn = store.connect(":memory:")
+    item = dict(FAKE_ITEMS[0], image="https://shopping-phinf.pstatic.net/test.jpg")
+    store.save_item(conn, item)
+    data = export_static.build(conn)
+    assert data["generated_at"] and data["items"][0]["image"].startswith("https://")
+    print("실제 브랜드·사진·정적 내보내기 OK")
+
+
 if __name__ == "__main__":
     test_matching_and_store()
     test_web_api()
+    test_real_brands_and_static_export()
     print("모든 테스트 통과")

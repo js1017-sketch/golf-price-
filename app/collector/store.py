@@ -26,6 +26,8 @@ def save_item(conn: sqlite3.Connection, item: dict, source: str = "naver") -> st
     row = conn.execute("SELECT id FROM products WHERE match_key = ?", (key,)).fetchone()
     if row:
         product_id = row["id"]
+        if item.get("image"):  # 사진이 없던 상품이면 채워 넣기
+            conn.execute("UPDATE products SET image_url = COALESCE(image_url, ?) WHERE id = ?", (item["image"], product_id))
     else:
         product_id = conn.execute(
             "INSERT INTO products (match_key, brand, style_code, name, category, gender, image_url)"

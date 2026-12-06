@@ -140,7 +140,7 @@ def export():
             (i["id"],),
         ).fetchall()
         out.append({"id": i["id"], "brand": i["brand"], "code": i["code"], "name": i["name"], "cat": i["cat"],
-                    "gender": i["gender"], "offers": [dict(o) for o in offers],
+                    "gender": i["gender"], "image": i["image"], "offers": [dict(o) for o in offers],
                     "history": service.daily_lowest(conn, i["id"])})
     res = jsonify(out)
     res.headers["Content-Disposition"] = f"attachment; filename=golf-prices-{date.today().isoformat()}.json"

@@ -11,6 +11,11 @@ BRAND_ALIASES = {
     "지포어": "G/FORE", "g/fore": "G/FORE", "gfore": "G/FORE",
     "제이린드버그": "J.Lindeberg", "j.lindeberg": "J.Lindeberg", "jlindeberg": "J.Lindeberg",
     "파리게이츠": "PEARLY GATES", "pearly gates": "PEARLY GATES",
+    "왁골프": "WAAC", "왁 골프": "WAAC", "waac": "WAAC", "왁": "WAAC",
+    "테일러메이드": "TaylorMade", "taylormade": "TaylorMade", "taylor made": "TaylorMade",
+    "캘러웨이": "Callaway", "callaway": "Callaway",
+    "풋조이": "FootJoy", "footjoy": "FootJoy",
+    "까스텔바작": "CASTELBAJAC", "castelbajac": "CASTELBAJAC",
 }
 
 CATEGORY_WORDS = {
