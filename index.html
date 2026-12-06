@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d5b3a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>골프웨어 최저가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Oswald:wght@500;600&display=swap">
+<style>
+/* VOICE everyday shopping tool, calm and exact
+   IDEA a golf scorecard: green header band, ruled rows, numbers set in a condensed face
+   PICTURE the product list itself, with a price-history chart and mall bars in the detail
+   COLOUR fairway green ground band, white card, flag yellow accent for the best price
+   TYPE Oswald for prices, Noto Sans KR for text
+   LAYOUT list left, sticky detail right on laptop; list then full-screen sheet on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1611);--card:light-dark(#ffffff,#13211a);--soft:light-dark(#eef5f0,#182a21);--ink:light-dark(#0f1f17,#e8f1eb);--mute:light-dark(#53665b,#9db3a5);--line:light-dark(#d5e2d9,#2a4033);--green:#1d5b3a;--green2:light-dark(#2f7d52,#5fbf88);--flag:#ffd23f;--red:light-dark(#c62f2f,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Oswald,"Noto Sans KR",sans-serif;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--green);color:#fff}
+.top h1{margin:0;font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:900;text-wrap:balance}
+.top p{margin:8px 0 18px;color:#cfe6d8}
+.srch{display:flex;gap:8px;flex-wrap:wrap}
+.srch input{flex:1 1 260px;min-height:48px;border:0;border-radius:10px;padding:0 16px;background:#fff;color:#0f1f17}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #ffffff55;background:transparent;color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#0f1f17;font-weight:700}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;color:#cfe6d8}
+.tools select{min-height:44px;border-radius:10px;border:0;padding:0 10px;background:#fff;color:#0f1f17}
+.tools label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--flag)}
+@media(max-height:820px) and (min-width:721px){.top{padding-block:16px}.top h1{font-size:30px}.top p{margin:2px 0 10px}.chips{margin-top:10px}.tools{margin-top:6px}}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>골프웨어 최저가 비교</h1>
+  <p id="sum">쇼핑몰별 가격을 한 번에 비교하세요.</p>
+  <div class="srch"><input id="q" type="search" placeholder="브랜드, 상품명, 품번 검색" aria-label="검색"></div>
+  <div class="chips" id="cats"></div>
+  <div class="tools">
+    <select id="brand" aria-label="브랜드"></select>
+    <select id="gender" aria-label="성별"><option value="">남녀 전체</option><option>남성</option><option>여성</option><option>공용</option></select>
+    <select id="sort" aria-label="정렬"><option value="low">최저가순</option><option value="off">할인율순</option><option value="malls">판매처 많은순</option><option value="gap">가격차 큰순</option></select>
+    <label><input id="sale" type="checkbox"> 시즌오프 할인 중만</label>
+  </div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,40%,440px);gap:clamp(18px,2.4vw,28px);align-items:start}
+.note{font-size:13px;color:var(--mute);margin:0 0 10px}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:4px}
+.row:hover{background:var(--soft)}
+.row[aria-current=true]{background:var(--soft);box-shadow:inset 4px 0 0 var(--green2)}
+.ico{width:64px;height:64px;border-radius:10px;background:var(--soft);display:grid;place-items:center}
+.ico svg{width:46px;height:46px}
+.b{font-size:13px;color:var(--mute)}
+.n{font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--mute)}
+.pr{text-align:right}
+.pr .num{font-size:22px}
+.off{display:inline-block;font-size:13px;font-weight:700;color:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--flag);color:#0f1f17;border-radius:4px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+@media(max-width:720px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap main">
+  <div>
+    <p class="note" id="note">불러오는 중…</p>
+    <ul class="list" id="list"></ul>
+  </div>
+
+<style>
+.det{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.det h2{margin:4px 0 2px;font-size:22px;line-height:1.25;letter-spacing:-.01em}
+.det .code{font-size:13px;color:var(--mute)}
+.best{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.best .num{font-size:44px;line-height:1}
+.best small{color:var(--mute)}
+.det h3{font-size:15px;margin:20px 0 8px}
+.mall{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mall a{color:inherit;font-weight:500;text-decoration:none}
+.mall a:hover{text-decoration:underline}
+.bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green2);border-radius:5px}
+.mall.top1 .bar i{background:var(--flag)}
+.fig{position:relative;height:190px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "Noto Sans KR",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.alert{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.alert input{flex:1 1 140px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.close{display:none}
+@media(max-width:720px){.det{position:fixed;inset:0;max-height:none;z-index:10;border-radius:0;overflow-y:auto;display:none;padding-top:12px}.det.open{display:block}.close{display:inline-flex;align-items:center}}
+</style>
+  <aside class="det" id="det" aria-live="polite"></aside>
+</div></section>
+
+<style>
+.low2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.low2 h2{font-size:22px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.r,th.r{text-align:right}
+.watch{list-style:none;padding:0;margin:0}
+.watch li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--green2);font-weight:700}
+.x{min-height:36px;min-width:36px;border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:18px}
+.low2 .btn.ghost{background:var(--card);border:1px solid var(--line)}
+.load{margin-top:22px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.load input{font-size:15px;max-width:100%}
+@media(max-width:700px){.low2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--soft)"><div class="wrap low2">
+  <div>
+    <h2>사이즈 환산표</h2>
+    <p class="note">국내 일반 기준이며 브랜드마다 다를 수 있어요. 구매 전 상세 실측을 확인하세요.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>표기</th><th class="r">남성 (가슴/허리)</th><th class="r">여성</th></tr></thead>
+      <tbody>
+        <tr><td>XS</td><td class="r num">85 / 28</td><td class="r num">44 (85)</td></tr>
+        <tr><td>S</td><td class="r num">90 / 30</td><td class="r num">55 (90)</td></tr>
+        <tr><td>M</td><td class="r num">95 / 32</td><td class="r num">66 (95)</td></tr>
+        <tr><td>L</td><td class="r num">100 / 34</td><td class="r num">77 (100)</td></tr>
+        <tr><td>XL</td><td class="r num">105 / 36</td><td class="r num">88 (105)</td></tr>
+        <tr><td>XXL</td><td class="r num">110 / 38</td><td class="r num">—</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2>최저가 알림</h2>
+    <p class="note">목표가 이하로 내려가면 이메일로 알려드려요. 이메일을 입력하면 내 알림 목록이 보여요.</p>
+    <form class="alert" id="ef" style="margin-bottom:10px"><input id="email" type="email" autocomplete="email" placeholder="이메일 주소" aria-label="이메일"><button class="btn ghost">내 알림 보기</button></form>
+    <ul class="watch" id="watch"></ul>
+    <div class="load" id="loadbox" hidden>
+      <strong>수집한 데이터 불러오기</strong>
+      <p class="note" style="margin:4px 0 8px">PC나 서버에서 돌린 앱의 <code>/api/export</code> 주소를 열어 저장한 파일을 고르면, 이 기기에서 실제 데이터로 볼 수 있어요.</p>
+      <input id="file" type="file" accept=".json,application/json" aria-label="데이터 파일">
+      <button class="btn ghost" id="reset" type="button">데모 데이터로 되돌리기</button>
+      <div id="loadmsg" class="note" style="margin-top:6px"></div>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const $=id=>document.getElementById(id);
+
+// ---------- 서버가 없을 때: 같은 API를 브라우저 안에서 처리 (태블릿·휴대폰 단독 실행) ----------
+const LOCAL={products:null,
+  seed(){
+    const malls=['그린몰','티샷스토어','필드아울렛','골프마켓','스윙샵'];
+    const demo=[
+     ['Fairway Lab','FLMPL2401','Fairway Lab 남성 쿨링 반팔 폴로','폴로','남성',[189000,171000,179000,184000],1],
+     ['Fairway Lab','FLWSK2410','Fairway Lab 여성 플리츠 큘롯 스커트','스커트','여성',[158000,149000,162000],0],
+     ['Birdie Club','BCMPT2422','Birdie Club 남성 4웨이 스트레치 팬츠','바지','남성',[219000,199000,205000,214000,229000],1],
+     ['Birdie Club','BCWPL2405','Birdie Club 여성 모크넥 긴팔 티셔츠','티셔츠','여성',[129000,119000],0],
+     ['Linksmen','LKMOT2433','Linksmen 남성 경량 방풍 자켓','아우터','남성',[289000,259000,268000],1],
+     ['Linksmen','LKWVT2402','Linksmen 여성 퀼팅 패딩 베스트','아우터','여성',[239000,229000,249000,236000],0],
+     ['Teebox','TBMKN2411','Teebox 남성 하프집업 니트','니트','남성',[198000,176000,189000],1],
+     ['Teebox','TBUPL2420','Teebox 공용 로고 피케 폴로','폴로','공용',[99000,92000,95000,89000,97000],0],
+     ['Back Nine','BNMST2407','Back Nine 남성 테크 반바지','반바지','남성',[119000,109000],0],
+     ['Back Nine','BNWSK2415','Back Nine 여성 랩 스커트','스커트','여성',[169000,152000,158000],1],
+     ['Fairway Lab','FLMOT2444','Fairway Lab 남성 기모 패딩 점퍼','아우터','남성',[399000,359000,372000,389000],1],
+     ['Birdie Club','BCWPT2431','Birdie Club 여성 기모 조거 팬츠','바지','여성',[189000,179000,184000],0],
+     ['Teebox','TBWPL2409','Teebox 여성 민소매 폴로','폴로','여성',[109000,89000,99000],1],
+     ['Linksmen','LKMPT2418','Linksmen 남성 코듀로이 팬츠','바지','남성',[209000,199000],0]];
+    let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+    const today=new Date(),ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const days=[...Array(90)].map((_,i)=>{const d=new Date(today);d.setDate(d.getDate()-(89-i));return ymd(d)});
+    return demo.map(([brand,code,name,cat,gender,prices,sale],i)=>{
+      const offers=prices.map((p,j)=>({mall:malls[(i+j)%malls.length],url:`https://example.com/${code}/${j}`,price:p}));
+      const series=prices.map(price=>{let cur=Math.round(price*1.04/1000)*1000;return days.map((_,k)=>{const d=89-k;
+        if(rnd()<.07)cur=Math.round(price*(1+rnd()*.08)/1000)*1000;
+        let p=cur;if(sale)p=d>24?Math.round(price*1.3/1000)*1000:d>10?Math.round(price*1.12/1000)*1000:cur;
+        return d===0?price:p})});
+      return {id:i+1,brand,code,name,cat,gender,offers,history:days.map((d,k)=>[d,Math.min(...series.map(x=>x[k]))])};
+    });
+  },
+  all(){
+    if(!this.products){let saved=null;try{saved=JSON.parse(localStorage.getItem('gw-data')||'null')}catch(e){}
+      this.products=Array.isArray(saved)?saved:this.seed();this.demo=!Array.isArray(saved)}
+    return this.products;
+  },
+  sum(p){const ps=p.offers.map(o=>Number(o.price)),low=Math.min(...ps),high90=Math.max(low,...(p.history||[]).map(h=>Number(h[1])));
+    return {id:p.id,brand:p.brand,code:p.code||null,name:p.name,cat:p.cat||null,gender:p.gender||'공용',low,gap:Math.max(...ps)-low,malls:ps.length,high90,off:Math.round((1-low/high90)*100)}},
+  alerts(){try{return JSON.parse(localStorage.getItem('gw-alerts')||'[]')}catch(e){return[]}},
+  saveAlerts(a){try{localStorage.setItem('gw-alerts',JSON.stringify(a))}catch(e){}},
+  load(list){
+    if(!Array.isArray(list)||!list.length||!list.every(p=>p&&p.name&&Array.isArray(p.offers)&&p.offers.length))throw new Error('파일 형식이 달라요 (/api/export 결과 파일을 고르세요)');
+    list.forEach(p=>p.offers.forEach(o=>o.price=Number(o.price)));
+    this.products=list;this.demo=false;try{localStorage.setItem('gw-data',JSON.stringify(list))}catch(e){}
+  },
+  reset(){this.products=null;try{localStorage.removeItem('gw-data')}catch(e){}},
+  handle(path,opt={}){
+    const u=new URL(path,'http://x'),q=u.searchParams,m=(opt.method||'GET').toUpperCase(),P=this.all(),S=P.map(p=>this.sum(p));
+    const err=(msg)=>{throw new Error(msg)};
+    if(u.pathname==='/api/meta')return {products:S.length,malls:new Set(P.flatMap(p=>p.offers.map(o=>o.mall))).size,
+      categories:[...new Set(S.map(i=>i.cat).filter(Boolean))].sort(),brands:[...new Set(S.map(i=>i.brand))].sort(),last_collected:null,demo:this.demo,local:true};
+    if(u.pathname==='/api/products'){
+      const t=(q.get('q')||'').trim().toLowerCase(),c=q.get('cat'),b=q.get('brand'),g=q.get('gender');
+      const r=S.filter(i=>(!c||i.cat===c)&&(!b||i.brand===b)&&(!g||i.gender===g)&&(q.get('sale')!=='1'||i.off>=10)&&(!t||`${i.brand} ${i.name} ${i.code||''}`.toLowerCase().includes(t)));
+      const k={low:i=>i.low,off:i=>-i.off,malls:i=>-i.malls,gap:i=>-i.gap}[q.get('sort')]||(i=>i.low);
+      r.sort((a,b2)=>k(a)-k(b2));return {total:r.length,items:r};
+    }
+    const pm=u.pathname.match(/^\/api\/products\/(.+)$/);
+    if(pm){const p=P.find(x=>String(x.id)===decodeURIComponent(pm[1]));if(!p)err('상품을 찾을 수 없어요');
+      return Object.assign(this.sum(p),{offers:p.offers.slice().sort((a,b2)=>a.price-b2.price),history:p.history||[]})}
+    if(u.pathname==='/api/alerts'&&m==='POST'){
+      const b=JSON.parse(opt.body||'{}'),email=String(b.email||'').trim().toLowerCase(),t=Number(b.target_price);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!(t>0))err('이메일과 목표가를 확인해주세요');
+      const a=this.alerts().filter(x=>!(String(x.product_id)===String(b.product_id)&&x.email===email));
+      a.unshift({id:Date.now(),product_id:b.product_id,email,target_price:t});this.saveAlerts(a);return {ok:true};
+    }
+    if(u.pathname==='/api/alerts'){const email=(q.get('email')||'').trim().toLowerCase();
+      return {items:this.alerts().filter(a=>a.email===email).map(a=>{const p=P.find(x=>String(x.id)===String(a.product_id));
+        const low=p?this.sum(p).low:null;return Object.assign({},a,{name:p?p.name:'(사라진 상품)',low,hit:low!=null&&low<=a.target_price,notified_at:null})})}}
+    const am=u.pathname.match(/^\/api\/alerts\/(.+)$/);
+    if(am&&m==='DELETE'){const email=(q.get('email')||'').trim().toLowerCase();
+      this.saveAlerts(this.alerts().filter(a=>!(String(a.id)===am[1]&&a.email===email)));return {ok:true}}
+    err('지원하지 않는 요청이에요');
+  }};
+let mode=null;
+async function detectMode(){
+  if(mode)return mode;
+  try{const r=await fetch('/api/meta',{headers:{Accept:'application/json'}});mode=r.ok&&(r.headers.get('content-type')||'').includes('json')?'server':'local'}
+  catch(e){mode='local'}
+  return mode;
+}
+
+const api=async(path,opt)=>{if(await detectMode()==='local')return LOCAL.handle(path,opt);const r=await fetch(path,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('오류 '+r.status));return j};
+const ls={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let items=[],sel=null,cat='',meta=null,ro=null,timer=null;
+const tints=['#2b6cb0','#e8a5b8','#1d5b3a','#c9b48a','#7a8b99','#5a4a6b','#9ad1b9','#8b5a2b','#1f2a44','#f2e8d5'];
+const shapes={
+ 폴로:'M14 8l8-4h4a6 3 0 0 0 12 0h4l8 4 6 12-8 4-4-6v34H18V18l-4 6-8-4z',
+ 티셔츠:'M14 8l8-4h20l8 4 6 12-8 4-4-6v34H18V18l-4 6-8-4z',
+ 바지:'M18 4h28l4 56H38l-6-36-6 36H14z',
+ 반바지:'M16 10h32l4 30H38l-6-16-6 16H12z',
+ 스커트:'M20 8h24l10 44H10z',
+ 아우터:'M14 8l10-4h16l10 4 6 50H44V24h-2v34H22V24h-2v34H8z',
+ 니트:'M14 10l10-6h16l10 6 6 40-8 2-2-26v32H18V26l-2 26-8-2z'};
+const icon=p=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${shapes[p.cat]||shapes.티셔츠}" fill="${tints[Number(p.id)%tints.length]}" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+
+async function loadMeta(){
+  meta=await api('/api/meta');
+  $('sum').textContent=`상품 ${meta.products}개 · 쇼핑몰 ${meta.malls}곳 가격 비교 중`;
+  const when=meta.last_collected?`마지막 갱신 ${meta.last_collected.slice(0,16)} (UTC)`:'아직 수집 기록이 없어요';
+  $('note').textContent=meta.local?(meta.demo?'이 기기에서 실행 중 · 데모 데이터예요 (가상 브랜드·쇼핑몰)':'이 기기에서 실행 중 · 불러온 수집 데이터'):(meta.demo?`데모 데이터예요 (가상 브랜드·쇼핑몰). ${when}`:when);
+  $('loadbox').hidden=!meta.local;
+  $('cats').innerHTML=['',...meta.categories].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'전체'}</button>`).join('');
+  const b=$('brand').value;
+  $('brand').innerHTML='<option value="">브랜드 전체</option>'+meta.brands.map(x=>`<option${x===b?' selected':''}>${esc(x)}</option>`).join('');
+}
+
+async function loadList(){
+  const p=new URLSearchParams({q:$('q').value.trim(),cat,brand:$('brand').value,gender:$('gender').value,sort:$('sort').value,sale:$('sale').checked?'1':'',limit:'200'});
+  try{const r=await api('/api/products?'+p);items=r.items;renderList()}
+  catch(e){$('list').innerHTML=`<li class="empty">목록을 불러오지 못했어요: ${esc(e.message)}</li>`}
+}
+
+function renderList(){
+  $('list').innerHTML=items.length?items.map(p=>`<li class="row" data-id="${esc(p.id)}" tabindex="0" aria-current="${sel&&sel.id===p.id}">
+    <div class="ico">${icon(p)}</div>
+    <div><div class="b">${esc(p.brand)} · ${esc(p.gender||'')}</div><div class="n">${esc(p.name)}</div><div class="meta">${esc(p.malls)}곳 판매 · 최고가와 ${won(p.gap)} 차이</div></div>
+    <div class="pr"><div class="num">${won(p.low)}</div>${p.off>=10?`<span class="off">90일 최고가 대비 −${esc(p.off)}%</span>`:''}</div></li>`).join('')
+    :`<li class="empty">${meta&&meta.products===0?'아직 상품이 없어요. seed_demo.py로 데모 데이터를 넣거나 수집을 실행하세요.':'조건에 맞는 상품이 없어요. 필터를 줄여보세요.'}</li>`;
+  if((!sel||!items.some(p=>p.id===sel.id))&&items[0]&&matchMedia('(min-width:721px)').matches)pick(items[0].id,false);
+}
+
+async function pick(id,open=true){
+  try{sel=await api('/api/products/'+encodeURIComponent(id))}catch(e){return}
+  [...document.querySelectorAll('.row')].forEach(r=>r.setAttribute('aria-current',String(r.dataset.id)===String(id)));
+  renderDet();
+  if(open)$('det').classList.add('open');
+}
+
+function renderDet(){
+  const d=$('det');
+  if(!sel){d.innerHTML='<p class="empty">상품을 선택하세요.</p>';return}
+  const p=sel,hi=Math.max(...p.offers.map(o=>o.price));
+  d.innerHTML=`<button class="btn ghost close" id="cls">← 목록</button>
+   <div class="b" style="margin-top:8px">${esc(p.brand)} · ${esc(p.cat||'')} · ${esc(p.gender||'')}</div>
+   <h2>${esc(p.name)}</h2>${p.code?`<div class="code">품번 ${esc(p.code)}</div>`:''}
+   <div class="best"><span class="num">${won(p.low)}</span>${p.off>=10?`<span class="tag">시즌오프 −${esc(p.off)}%</span>`:''}<small>${esc(p.offers[0]?.mall||'')} 최저가</small></div>
+   <h3>쇼핑몰별 가격</h3>
+   ${p.offers.map((f,i)=>`<div class="mall ${i?'':'top1'}"><a href="${/^https?:\/\//.test(f.url)?esc(f.url):'#'}" target="_blank" rel="noopener">${esc(f.mall)} ↗</a><div class="bar"><i style="width:${Math.max(8,f.price/hi*100)}%"></i></div><span class="num">${won(f.price)}</span></div>`).join('')}
+   <h3>최근 90일 최저가 변동</h3>
+   <div class="fig"><svg id="ch" role="img" aria-label="가격 변동 그래프"></svg></div>
+   <h3>최저가 알림</h3>
+   <form class="alert" id="af">
+     <input id="am" type="email" autocomplete="email" placeholder="이메일" value="${esc(ls.get('gw-email'))}" aria-label="알림 받을 이메일">
+     <input id="tp" type="number" inputmode="numeric" step="1000" min="1000" value="${Math.round(p.low*.9/1000)*1000}" aria-label="목표가">
+     <button class="btn">알림 받기</button></form>
+   <div class="note" id="amsg" style="margin-top:6px"></div>`;
+  $('cls').onclick=()=>d.classList.remove('open');
+  $('af').onsubmit=async e=>{e.preventDefault();
+    const email=$('am').value.trim(),t=Number($('tp').value);
+    try{await api('/api/alerts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:p.id,email,target_price:t})});
+      ls.set('gw-email',email);$('email').value=email;$('amsg').textContent=mode==='local'?`${won(t)} 이하가 되면 아래 '최저가 알림' 목록에 도달로 표시돼요.`:`${won(t)} 이하가 되면 ${email}로 알려드릴게요.`;loadWatch()}
+    catch(err){$('amsg').textContent=err.message}};
+  const s=$('ch');if(ro)ro.disconnect();ro=new ResizeObserver(()=>draw(s,p));ro.observe(s);
+}
+
+function draw(s,p){
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const h=p.history&&p.history.length>1?p.history:null;
+  if(!h){s.innerHTML=`<text x="8" y="${H/2}">가격 기록이 쌓이면 그래프가 보여요</text>`;return}
+  const L=8,R=W<520?58:74,T=14,B=26,v=h.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*.15||mn*.05;
+  const y0=mn-pad,y1=mx+pad,X=i=>L+i/(h.length-1)*(W-L-R),Y=val=>T+(1-(val-y0)/(y1-y0))*(H-T-B);
+  const line=h.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x[1]).toFixed(1)}`).join('');
+  const area=`${line}L${X(h.length-1)} ${H-B}L${L} ${H-B}Z`,li=h.length-1,mi=v.indexOf(mx);
+  const md=x=>x.slice(5).replace('-','/');
+  s.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--green2)" stop-opacity=".28"/><stop offset="1" stop-color="var(--green2)" stop-opacity="0"/></linearGradient></defs>
+   <line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>
+   <path d="${area}" fill="url(#g)"/><path d="${line}" fill="none" stroke="var(--green2)" stroke-width="2.5" stroke-linejoin="round"/>
+   <circle cx="${X(li)}" cy="${Y(v[li])}" r="5" fill="var(--flag)" stroke="var(--ink)" stroke-width="1.5"/>
+   <text x="${X(li)+8}" y="${Y(v[li])+4}" style="fill:var(--ink);font-weight:700">${(v[li]/1e4).toFixed(1)}만</text>
+   ${mx>v[li]?`<text x="${Math.min(X(mi)+6,W-R-40)}" y="${Y(mx)-4}">최고 ${(mx/1e4).toFixed(1)}만</text>`:''}
+   <text x="${L}" y="${H-6}">${esc(md(h[0][0]))}</text><text x="${W-R}" y="${H-6}" text-anchor="end">오늘</text>`;
+}
+
+async function loadWatch(){
+  const email=$('email').value.trim(),ul=$('watch');
+  if(!email){ul.innerHTML='<li class="meta" style="display:block">이메일을 입력하면 등록한 알림이 보여요.</li>';return}
+  try{const r=await api('/api/alerts?email='+encodeURIComponent(email));
+    ul.innerHTML=r.items.length?r.items.map(a=>`<li><div><div class="n" style="-webkit-line-clamp:1">${esc(a.name)}</div><div class="meta">목표 ${won(a.target_price)} · 현재 ${a.low==null?'품절':won(a.low)}</div></div><span class="${a.hit?'ok':'meta'}">${a.hit?(a.notified_at?'메일 발송됨':'도달!'):'대기 중'}</span><button class="x" data-rm="${esc(a.id)}" aria-label="알림 삭제">×</button></li>`).join('')
+      :'<li class="meta" style="display:block">아직 알림이 없어요. 상품 상세에서 목표가를 정해보세요.</li>';
+  }catch(e){ul.innerHTML=`<li class="meta" style="display:block">${esc(e.message)}</li>`}
+}
+
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)pick(r.dataset.id)});
+$('list').addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(r.dataset.id)}});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;[...$('cats').children].forEach(c=>c.setAttribute('aria-pressed',c===b));loadList()});
+['brand','gender','sort','sale'].forEach(id=>$(id).addEventListener('change',loadList));
+$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(loadList,250)});
+$('ef').addEventListener('submit',e=>{e.preventDefault();ls.set('gw-email',$('email').value.trim());loadWatch()});
+$('watch').addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;
+  await api(`/api/alerts/${encodeURIComponent(b.dataset.rm)}?email=${encodeURIComponent($('email').value.trim())}`,{method:'DELETE'}).catch(()=>{});loadWatch()});
+
+const reloadAll=()=>{sel=null;cat='';return loadMeta().then(loadList).then(loadWatch)};
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  try{LOCAL.load(JSON.parse(await f.text()));await reloadAll();$('loadmsg').textContent=`상품 ${LOCAL.products.length}개를 불러왔어요.`}
+  catch(err){$('loadmsg').textContent='불러오지 못했어요: '+err.message}});
+$('reset').addEventListener('click',async()=>{LOCAL.reset();await reloadAll();$('loadmsg').textContent='데모 데이터로 되돌렸어요.'});
+$('email').value=ls.get('gw-email');
+loadMeta().then(loadList).catch(e=>{$('note').textContent='서버에 연결하지 못했어요: '+e.message});
+loadWatch();
+}
+</script>
+</body>
+</html>
