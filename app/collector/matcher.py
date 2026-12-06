@@ -41,7 +41,7 @@ STYLE_CODE = re.compile(r"\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]
 
 
 def clean_title(raw: str) -> str:
-    """네이버 API 제목의 <b> 태그, HTML 엔티티, 전각문자 정리."""
+    """제목의 HTML 태그, HTML 엔티티, 전각문자 정리."""
     text = re.sub(r"<[^>]+>", "", raw or "")
     text = html.unescape(text)
     return unicodedata.normalize("NFKC", text).strip()

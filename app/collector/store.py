@@ -17,8 +17,8 @@ def connect(db_path: str | Path | None = None) -> sqlite3.Connection:
     return conn
 
 
-def save_item(conn: sqlite3.Connection, item: dict, source: str = "naver") -> str:
-    """네이버 API 형식의 item 하나 저장. 반환값: 'new' | 'price_changed' | 'same'."""
+def save_item(conn: sqlite3.Connection, item: dict, source: str = "google") -> str:
+    """item 하나 저장 (title, brand, lprice, productId, mallName, link, image). 반환값: 'new' | 'price_changed' | 'same'."""
     title = matcher.clean_title(item["title"])
     brand = matcher.normalize_brand(item.get("brand") or item.get("maker", ""), title)
     key, code = matcher.match_key(title, brand)
@@ -32,7 +32,7 @@ def save_item(conn: sqlite3.Connection, item: dict, source: str = "naver") -> st
         product_id = conn.execute(
             "INSERT INTO products (match_key, brand, style_code, name, category, gender, image_url)"
             " VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (key, brand, code, title, matcher.guess_category(title),
+            (key, brand, code, title, matcher.guess_category(title) or item.get("cat_hint"),
              matcher.guess_gender(title), item.get("image")),
         ).lastrowid
 

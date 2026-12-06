@@ -88,9 +88,19 @@ def test_real_brands_and_static_export():
     assert matcher.normalize_brand("왁", "") == "WAAC"
     assert matcher.normalize_brand("", "테일러메이드 남성 골프 폴로") == "TaylorMade"
     assert matcher.normalize_brand("Titleist", "") == "Titleist"
-    wear = {"title": "타이틀리스트 남성 폴로", "category1": "스포츠/레저", "category2": "골프", "category3": "골프의류", "category4": "남성골프웨어"}
-    ball = {"title": "타이틀리스트 프로V1 골프공", "category1": "스포츠/레저", "category2": "골프", "category3": "골프공", "category4": ""}
-    assert service.is_golf_apparel(wear) and not service.is_golf_apparel(ball)
+    from collector import google_shopping as gs
+    polo = {"title": "타이틀리스트 남성 투어 폴로 TKPMS2412", "product_id": "123", "source": "그린몰",
+            "extracted_price": 171000.0, "product_link": "https://www.google.com/search?prds=catalogid:123",
+            "thumbnails": ["https://encrypted-tbn0.gstatic.com/shopping?q=x"], "thumbnail": "https://serpapi.com/x.webp"}
+    item = gs.to_item(polo, "타이틀리스트", "폴로")
+    assert item["lprice"] == 171000 and item["mallName"] == "그린몰" and item["productId"] == "123:그린몰"
+    assert item["image"].startswith("https://encrypted-tbn0") and item["cat_hint"] == "폴로"
+    assert gs.to_item(dict(polo, title="타이틀리스트 프로V1 골프공"), "타이틀리스트", "폴로") is None
+    assert gs.to_item(dict(polo, extracted_price=None), "타이틀리스트", "폴로") is None
+    conn0 = store.connect(":memory:")
+    store.save_item(conn0, gs.to_item(dict(polo, title="왁 여성 케이블 니트"), "왁", "아우터"))
+    row = conn0.execute("SELECT brand, category FROM products").fetchone()
+    assert (row["brand"], row["category"]) == ("WAAC", "니트")  # 제목에서 찾은 카테고리 우선
 
     conn = store.connect(":memory:")
     item = dict(FAKE_ITEMS[0], image="https://shopping-phinf.pstatic.net/test.jpg")

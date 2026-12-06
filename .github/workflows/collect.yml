@@ -2,7 +2,7 @@ name: 가격 수집
 
 on:
   schedule:
-    - cron: "17 21,9 * * *"   # 한국 시간 매일 06:17, 18:17
+    - cron: "17 21 * * 0"     # 한국 시간 매주 월요일 06:17 (무료 250회/월 안에 맞춤: 40회 × 4주)
   workflow_dispatch:           # Actions 탭에서 'Run workflow'로 바로 실행
 
 permissions:
@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
-      NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      MAX_SEARCHES: "40"
       DB_PATH: ${{ github.workspace }}/data/golf.db
     steps:
       - uses: actions/checkout@v4
@@ -29,12 +29,12 @@ jobs:
 
       - name: API 키 확인
         run: |
-          if [ -z "$NAVER_CLIENT_ID" ] || [ -z "$NAVER_CLIENT_SECRET" ]; then
-            echo "::error::저장소 Settings > Secrets and variables > Actions 에 NAVER_CLIENT_ID, NAVER_CLIENT_SECRET 를 등록하세요."
+          if [ -z "$SERPAPI_KEY" ]; then
+            echo "::error::저장소 Settings > Secrets and variables > Actions 에 SERPAPI_KEY 를 등록하세요."
             exit 1
           fi
 
-      - name: 네이버 쇼핑에서 수집
+      - name: Google 쇼핑에서 수집 (SerpApi)
         working-directory: app
         run: |
           mkdir -p ../data

@@ -222,7 +222,7 @@ def admin_collect():
     if not ADMIN_TOKEN or request.headers.get("X-Admin-Token") != ADMIN_TOKEN:
         return jsonify(error="관리자 토큰이 필요해요"), 401
     if not service.has_api_keys():
-        return jsonify(error="NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 환경변수를 설정하세요"), 400
+        return jsonify(error="SERPAPI_KEY 환경변수를 설정하세요"), 400
     if not run_collect():
         return jsonify(error="이미 수집 중이에요"), 409
     return jsonify(ok=True, message="수집을 시작했어요"), 202
@@ -235,7 +235,7 @@ def admin_status():
 
 
 def start_scheduler():
-    hours = float(os.environ.get("COLLECT_INTERVAL_HOURS", "12"))
+    hours = float(os.environ.get("COLLECT_INTERVAL_HOURS", "168"))
     if hours <= 0 or not service.has_api_keys():
         log.info("정기 수집 꺼짐 (API 키 없음 또는 간격 0)")
         return

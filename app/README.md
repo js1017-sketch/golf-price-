@@ -18,16 +18,17 @@ python app.py            # → http://localhost:8000
 
 ## 실제 데이터로 운영하기
 
-1. https://developers.naver.com 에서 애플리케이션 등록 → **검색** API 선택 → Client ID/Secret 발급
+1. https://serpapi.com 가입 → API Key 복사 (Google 쇼핑 검색, 무료 250회/월)
 2. 데모 데이터 지우기: `python seed_demo.py --clear`
 3. 환경변수 설정 후 실행
    ```
-   export NAVER_CLIENT_ID=발급받은ID
-   export NAVER_CLIENT_SECRET=발급받은Secret
+   export SERPAPI_KEY=발급받은키
    export ADMIN_TOKEN=아무도모르는긴문자열
+   export COLLECT_INTERVAL_HOURS=168   # 주 1회 (1회 수집 = 40회 검색)
    python app.py
    ```
-   서버가 켜지면 바로 1회 수집하고, 이후 12시간마다 자동 수집합니다.
+   서버가 켜지면 바로 1회 수집하고, 이후 설정한 간격마다 자동 수집합니다.
+   네이버 쇼핑 검색 API는 2026년 7월 31일 종료되어 쓰지 않습니다.
 4. 수동 수집: `curl -X POST -H "X-Admin-Token: $ADMIN_TOKEN" localhost:8000/api/admin/collect`
    진행 상태: `curl localhost:8000/api/admin/status`
 
@@ -35,11 +36,12 @@ python app.py            # → http://localhost:8000
 
 | 이름 | 설명 | 기본값 |
 |---|---|---|
-| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 네이버 검색 API 키 | 없음 (없으면 수집 꺼짐) |
+| `SERPAPI_KEY` | SerpApi(Google 쇼핑) 키 | 없음 (없으면 수집 꺼짐) |
+| `MAX_SEARCHES` | 1회 수집당 검색 상한 (요금 보호) | 40 |
 | `ADMIN_TOKEN` | 수동 수집 API 보호용 | 없음 (없으면 수동 수집 불가) |
-| `BRANDS` | 수집할 브랜드 검색어 (쉼표 구분) | 타이틀리스트 골프웨어, PXG 골프웨어 … |
-| `CATEGORIES` | 수집할 카테고리 (쉼표 구분) | 폴로,바지,스커트 |
-| `COLLECT_INTERVAL_HOURS` | 자동 수집 간격 (0이면 끔) | 12 |
+| `BRANDS` | 수집할 브랜드 (쉼표 구분) | 타이틀리스트,왁,테일러메이드,PXG … |
+| `CATEGORIES` | 수집할 카테고리 (쉼표 구분) | 폴로,바지,스커트,아우터 |
+| `COLLECT_INTERVAL_HOURS` | 자동 수집 간격 (0이면 끔) | 168 (주 1회) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | 알림 메일 발송 | 없음 (없으면 로그만 남김) |
 | `DB_PATH` | SQLite 파일 위치 | ./golf.db |
 | `PORT` | 서버 포트 | 8000 |
@@ -64,7 +66,7 @@ app.py                  Flask 서버 (화면, API, 스케줄러)
 wsgi.py                 운영 서버(gunicorn) 진입점
 static/index.html       화면 (검색·필터·상세·가격 그래프·알림)
 schema.sql              DB 스키마
-collector/naver_shopping.py  네이버 쇼핑 API 클라이언트
+collector/google_shopping.py  SerpApi(Google 쇼핑) 클라이언트
 collector/matcher.py    상품명 정규화 + 같은 옷 묶기 (품번 우선, 없으면 이름)
 collector/store.py      DB 저장, 가격이 바뀔 때만 이력 추가
 collector/service.py    수집 실행, 일별 최저가 계산, 알림 메일
@@ -82,7 +84,7 @@ Docker를 지원하는 곳(Render, Railway, Fly.io, AWS Lightsail 등)에 그대
 ```
 docker build -t golf-price .
 docker run -p 8000:8000 -v golf-data:/data \
-  -e NAVER_CLIENT_ID=... -e NAVER_CLIENT_SECRET=... -e ADMIN_TOKEN=... golf-price
+  -e SERPAPI_KEY=... -e ADMIN_TOKEN=... golf-price
 ```
 
 ## 다음 단계

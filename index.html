@@ -274,7 +274,7 @@ async function loadMeta(){
   meta=await api('/api/meta');
   $('sum').textContent=`상품 ${meta.products}개 · 쇼핑몰 ${meta.malls}곳 가격 비교 중`;
   const when=meta.last_collected?`마지막 갱신 ${meta.last_collected.slice(0,16)} (UTC)`:'아직 수집 기록이 없어요';
-  $('note').textContent=meta.local?(meta.demo?'데모 데이터예요 (가상 브랜드·쇼핑몰). 자동 수집이 켜지면 실제 브랜드 상품과 사진이 보여요.':meta.last_collected?`네이버 쇼핑 실제 가격 · ${meta.last_collected} 갱신`:'불러온 수집 데이터'):(meta.demo?`데모 데이터예요 (가상 브랜드·쇼핑몰). ${when}`:when);
+  $('note').textContent=meta.local?(meta.demo?'데모 데이터예요 (가상 브랜드·쇼핑몰). 자동 수집이 켜지면 실제 브랜드 상품과 사진이 보여요.':meta.last_collected?`Google 쇼핑 실제 가격 · ${meta.last_collected} 갱신`:'불러온 수집 데이터'):(meta.demo?`데모 데이터예요 (가상 브랜드·쇼핑몰). ${when}`:when);
   $('loadbox').hidden=!meta.local;
   $('cats').innerHTML=['',...meta.categories].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'전체'}</button>`).join('');
   const b=$('brand').value;
